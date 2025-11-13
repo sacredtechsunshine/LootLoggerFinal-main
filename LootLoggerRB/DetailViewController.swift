@@ -66,26 +66,35 @@ class DetailViewController: UIViewController, UITextFieldDelegate, UINavigationC
         let imagePicker = UIImagePickerController()
         imagePicker.sourceType = sourceType
         imagePicker.delegate = self
+        imagePicker.allowsEditing = true    // <-- ENABLE editing
         return imagePicker
     }
-    
+
     func imagePickerController(_ picker: UIImagePickerController,
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
 
-        // Get picked image from info dictionary
-        let image = info[.originalImage] as! UIImage
-        
+        // Use edited image if available, otherwise fall back to original
+        let selectedImage: UIImage
+        if let editedImage = info[.editedImage] as? UIImage {
+            selectedImage = editedImage
+        } else if let originalImage = info[.originalImage] as? UIImage {
+            selectedImage = originalImage
+        } else {
+            // No image found, dismiss
+            dismiss(animated: true, completion: nil)
+            return
+        }
+
         // Store the image in the ImageStore for the item's key
-        imageStore.setImage(image, forKey: item.itemKey)
+        imageStore.setImage(selectedImage, forKey: item.itemKey)
 
-        // Put that image on the screen in the image view
-        imageView.image = image
+        // Display image in the image view
+        imageView.image = selectedImage
 
-        // Take image picker off the screen - you must call this dismiss method
+        // Dismiss picker
         dismiss(animated: true, completion: nil)
     }
-    
-    
+
     let numberFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
